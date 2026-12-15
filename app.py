@@ -89,7 +89,7 @@ def save_submission(submission):
             indent=4
         )
 
-
+if SUBMISSIONS_FILE.exists(): SUBMISSIONS_FILE.unlink()
 # --------------------------------------------------
 # 4. File uploader
 # --------------------------------------------------
