@@ -234,3 +234,33 @@ if st.session_state.result is not None:
     st.write("Output tokens:", performance["output_tokens"])
 
     st.write("Total tokens:", performance["total_tokens"])
+
+
+# --------------------------------------------------
+# 10. Display all saved submissions
+# --------------------------------------------------
+
+st.subheader("All submitted bills")
+
+if SUBMISSIONS_FILE.exists():
+
+    with open(SUBMISSIONS_FILE, "r", encoding="utf-8") as file:
+        all_submissions = json.load(file)
+
+    st.write("Total submitted bills:", len(all_submissions))
+
+    all_json = json.dumps(
+        all_submissions,
+        ensure_ascii=False,
+        indent=4
+    )
+
+    st.download_button(
+        label="Download all submissions (JSON)",
+        data=all_json,
+        file_name="submissions.json",
+        mime="application/json"
+    )
+
+else:
+    st.info("No submissions have been saved yet.")
