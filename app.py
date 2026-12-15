@@ -175,6 +175,11 @@ if st.session_state.result is not None:
     # 7. Process submission
     # --------------------------------------------------
 
+    
+    # --------------------------------------------------
+    # 7. Process submission
+    # --------------------------------------------------
+
     if submitted:
 
         final_data = {
@@ -189,12 +194,12 @@ if st.session_state.result is not None:
             uploaded_file.getvalue()
         ).hexdigest()
 
-    submission = {
-        "file_hash": file_hash,
-        "filename": st.session_state.result["filename"],
-        "submitted_at": datetime.now(timezone.utc).isoformat(),
-        "data": final_data
-    }
+        submission = {
+            "file_hash": file_hash,
+            "filename": st.session_state.result["filename"],
+            "submitted_at": datetime.now(timezone.utc).isoformat(),
+            "data": final_data
+        }
 
         try:
 
@@ -207,6 +212,7 @@ if st.session_state.result is not None:
         except Exception as e:
 
             st.error(f"Could not save submission: {e}")
+
 
 
     # --------------------------------------------------
