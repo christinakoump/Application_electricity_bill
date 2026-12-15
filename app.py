@@ -88,8 +88,9 @@ def save_submission(submission):
             ensure_ascii=False,
             indent=4
         )
-
-if SUBMISSIONS_FILE.exists(): SUBMISSIONS_FILE.unlink()
+        
+#ONLY IF SMN WANTS TO DELETE THE WHOLE EXISTING JSON FILE:
+# if SUBMISSIONS_FILE.exists(): SUBMISSIONS_FILE.unlink()
 # --------------------------------------------------
 # 4. File uploader
 # --------------------------------------------------
