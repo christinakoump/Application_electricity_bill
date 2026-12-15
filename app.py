@@ -4,6 +4,7 @@ import json
 import os
 from datetime import datetime, timezone
 from extractor import analyze_bill
+import hashlib  #unique identifier
 
 
 from pathlib import Path
@@ -55,21 +56,31 @@ def save_submission(submission):
         with open(SUBMISSIONS_FILE, "r", encoding="utf-8") as file:
             submissions = json.load(file)
 
-        # If the existing JSON contains a dictionary, convert it to a list
         if isinstance(submissions, dict):
             submissions = [submissions]
 
-        # Make sure submissions is a list
         if not isinstance(submissions, list):
             raise ValueError("Invalid submissions.json format.")
 
     else:
         submissions = []
 
-    # Add the new submission
-    submissions.append(submission)
+    # Look for an identical file using its SHA-256 hash
+    existing_index = None
 
-    # Save all submissions
+    for index, existing_submission in enumerate(submissions):
+
+        if existing_submission.get("file_hash") == submission["file_hash"]:
+            existing_index = index
+            break
+
+    # Replace the existing record or add a new one
+    if existing_index is not None:
+        submissions[existing_index] = submission
+    else:
+        submissions.append(submission)
+
+    # Save the updated JSON file
     with open(SUBMISSIONS_FILE, "w", encoding="utf-8") as file:
         json.dump(
             submissions,
@@ -174,11 +185,16 @@ if st.session_state.result is not None:
             "supply_number": supply_number
         }
 
-        submission = {
-            "filename": st.session_state.result["filename"],
-            "submitted_at": datetime.now(timezone.utc).isoformat(),
-            "data": final_data
-        }
+        file_hash = hashlib.sha256(
+            uploaded_file.getvalue()
+        ).hexdigest()
+
+    submission = {
+        "file_hash": file_hash,
+        "filename": st.session_state.result["filename"],
+        "submitted_at": datetime.now(timezone.utc).isoformat(),
+        "data": final_data
+    }
 
         try:
 
