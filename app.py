@@ -6,6 +6,14 @@ from datetime import datetime, timezone
 from extractor import analyze_bill
 
 
+from pathlib import Path
+
+# Folder where app.py is located
+APP_FOLDER = Path(__file__).resolve().parent
+
+# JSON file containing all submissions
+SUBMISSIONS_FILE = APP_FOLDER / "submissions.json"
+
 # --------------------------------------------------
 # 1. Page configuration
 # --------------------------------------------------
