@@ -1,5 +1,3 @@
-%%writefile app.py
-
 import streamlit as st
 from extractor import analyze_bill
 
