@@ -47,25 +47,33 @@ if "submitted_data" not in st.session_state:
 # 3. Save submission to JSON file
 # --------------------------------------------------
 
+
 def save_submission(submission):
 
-    filename = "submissions.json"
+    # Check whether the JSON file already exists
+    if SUBMISSIONS_FILE.exists():
 
-    # Check whether the file already exists
-    if os.path.exists(filename):
-        st.info("An existing submissions file was found. It will be overwritten.")
+        # Load all previous submissions
+        with open(SUBMISSIONS_FILE, "r", encoding="utf-8") as file:
+            submissions = json.load(file)
+
     else:
-        st.info("No existing submissions file was found. A new one will be created.")
+        # Create an empty list if this is the first submission
+        submissions = []
 
-    # Overwrite the file with the latest submission
-    with open(filename, "w", encoding="utf-8") as file:
+    # Add the new submission to the list
+    submissions.append(submission)
+
+    # Save the updated list back to the same file
+    with open(SUBMISSIONS_FILE, "w", encoding="utf-8") as file:
 
         json.dump(
-            submission,
+            submissions,
             file,
             ensure_ascii=False,
             indent=4
         )
+
 
 
 # --------------------------------------------------
