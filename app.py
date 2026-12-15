@@ -50,30 +50,33 @@ if "submitted_data" not in st.session_state:
 
 def save_submission(submission):
 
-    # Check whether the JSON file already exists
     if SUBMISSIONS_FILE.exists():
 
-        # Load all previous submissions
         with open(SUBMISSIONS_FILE, "r", encoding="utf-8") as file:
             submissions = json.load(file)
 
+        # If the existing JSON contains a dictionary, convert it to a list
+        if isinstance(submissions, dict):
+            submissions = [submissions]
+
+        # Make sure submissions is a list
+        if not isinstance(submissions, list):
+            raise ValueError("Invalid submissions.json format.")
+
     else:
-        # Create an empty list if this is the first submission
         submissions = []
 
-    # Add the new submission to the list
+    # Add the new submission
     submissions.append(submission)
 
-    # Save the updated list back to the same file
+    # Save all submissions
     with open(SUBMISSIONS_FILE, "w", encoding="utf-8") as file:
-
         json.dump(
             submissions,
             file,
             ensure_ascii=False,
             indent=4
         )
-
 
 
 # --------------------------------------------------
