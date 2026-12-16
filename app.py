@@ -15,6 +15,13 @@ APP_FOLDER = Path(__file__).resolve().parent
 # JSON file containing all submissions
 SUBMISSIONS_FILE = APP_FOLDER / "submissions.json"
 
+# Gemini 3.5 Flash-Lite standard API pricing
+INPUT_PRICE_PER_MILLION = 0.30
+OUTPUT_PRICE_PER_MILLION = 2.50
+
+# USD to EUR exchange rate (16 December 2026)
+USD_TO_EUR = 0.932597
+
 # --------------------------------------------------
 # 1. Page configuration
 # --------------------------------------------------
@@ -171,48 +178,86 @@ if st.session_state.result is not None:
 
         submitted = st.form_submit_button("Submit information")
 
-
     # --------------------------------------------------
     # 7. Process submission
     # --------------------------------------------------
 
-    
-    # --------------------------------------------------
-    # 7. Process submission
-    # --------------------------------------------------
+if submitted:
 
-    if submitted:
+    final_data = {
+        "full_name": full_name,
+        "address": address,
+        "postal_code": postal_code,
+        "city": city,
+        "supply_number": supply_number
+    }
 
-        final_data = {
-            "full_name": full_name,
-            "address": address,
-            "postal_code": postal_code,
-            "city": city,
-            "supply_number": supply_number
+    # Calculate SHA-256 file identifier
+    file_hash = hashlib.sha256(
+        uploaded_file.getvalue()
+    ).hexdigest()
+
+    # Get performance measurements from Gemini
+    performance = st.session_state.result["performance"]
+
+    input_tokens = performance["input_tokens"]
+    output_tokens = performance["output_tokens"]
+
+    # Calculate API cost in USD
+    input_cost = (
+        input_tokens * INPUT_PRICE_PER_MILLION / 1_000_000
+    )
+
+    output_cost = (
+        output_tokens * OUTPUT_PRICE_PER_MILLION / 1_000_000
+    )
+
+    total_cost_usd = input_cost + output_cost
+
+    # Convert USD to EUR
+    total_cost_eur = total_cost_usd * USD_TO_EUR
+
+    # Create submission record
+    submission = {
+        "file_hash": file_hash,
+        "filename": st.session_state.result["filename"],
+        "submitted_at": datetime.now(timezone.utc).isoformat(),
+
+        "data": final_data,
+
+        "performance": {
+            "response_time_seconds": performance["response_time_seconds"],
+            "input_tokens": input_tokens,
+            "output_tokens": output_tokens,
+            "total_tokens": performance["total_tokens"]
+        },
+
+        "cost": {
+            "input_cost_usd": round(input_cost, 10),
+            "output_cost_usd": round(output_cost, 10),
+            "total_cost_usd": round(total_cost_usd, 10),
+            "total_cost_eur": round(total_cost_eur, 10)
         }
+    }
 
-        file_hash = hashlib.sha256(
-            uploaded_file.getvalue()
-        ).hexdigest()
+    try:
 
-        submission = {
-            "file_hash": file_hash,
-            "filename": st.session_state.result["filename"],
-            "submitted_at": datetime.now(timezone.utc).isoformat(),
-            "data": final_data
-        }
+        save_submission(submission)
 
-        try:
+        st.session_state.submitted_data = submission
 
-            save_submission(submission)
+        st.success("Information saved successfully!")
 
-            st.session_state.submitted_data = submission
+        st.subheader("API cost calculation")
 
-            st.success("Information saved successfully!")
+        st.write(f"Input cost: ${input_cost:.10f}")
+        st.write(f"Output cost: ${output_cost:.10f}")
+        st.write(f"Total cost: ${total_cost_usd:.10f}")
+        st.write(f"Total cost in EUR: €{total_cost_eur:.10f}")
 
-        except Exception as e:
+    except Exception as e:
 
-            st.error(f"Could not save submission: {e}")
+        st.error(f"Could not save submission: {e}")
 
 
 
@@ -263,7 +308,7 @@ if st.session_state.result is not None:
 
 
 # --------------------------------------------------
-# 10. Display all saved submissions
+# 10. Display all saved submissions and total cost
 # --------------------------------------------------
 
 st.subheader("All submitted bills")
@@ -273,8 +318,57 @@ if SUBMISSIONS_FILE.exists():
     with open(SUBMISSIONS_FILE, "r", encoding="utf-8") as file:
         all_submissions = json.load(file)
 
+    if isinstance(all_submissions, dict):
+        all_submissions = [all_submissions]
+
     st.write("Total submitted bills:", len(all_submissions))
 
+    # Display each bill and its cost
+    total_cost_usd = 0
+    total_cost_eur = 0
+
+    for index, record in enumerate(all_submissions):
+
+        st.write(f"**Bill {index + 1}: {record['filename']}**")
+
+        if "performance" in record:
+            st.write(
+                "Response time:",
+                record["performance"]["response_time_seconds"],
+                "seconds"
+            )
+
+            st.write(
+                "Input tokens:",
+                record["performance"]["input_tokens"]
+            )
+
+            st.write(
+                "Output tokens:",
+                record["performance"]["output_tokens"]
+            )
+
+        if "cost" in record:
+
+            bill_cost_usd = record["cost"]["total_cost_usd"]
+            bill_cost_eur = record["cost"]["total_cost_eur"]
+
+            #st.write(f"API cost: ${bill_cost_usd:.10f}")
+            st.write(f"API cost: €{bill_cost_eur:.10f}")
+
+            total_cost_usd += bill_cost_usd
+            total_cost_eur += bill_cost_eur
+
+        st.divider()
+
+    # Display total cost
+    st.subheader("Total API cost")
+
+    st.write("Total bills:", len(all_submissions))
+    #st.write(f"Total cost in USD: ${total_cost_usd:.10f}")
+    st.write(f"Total cost in EUR: €{total_cost_eur:.10f}")
+
+    # Download all records
     all_json = json.dumps(
         all_submissions,
         ensure_ascii=False,
@@ -289,4 +383,5 @@ if SUBMISSIONS_FILE.exists():
     )
 
 else:
+
     st.info("No submissions have been saved yet.")
