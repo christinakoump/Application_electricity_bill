@@ -1,0 +1,74 @@
+[
+    {
+        "file_hash": "512a7ec3ae4ba6de3fd5053d1eedab68509b7ec7027d91ca7293b1c3660419fe",
+        "filename": "logariasmos_3.pdf",
+        "submitted_at": "2026-12-16T10:36:31.764423+00:00",
+        "data": {
+            "full_name": "ΓΕΩΡΓΙΑΔΗΣ ΑΝΔΡΕΑΣ-ΚΩΝΣΤΑΝΤΙΝΟΣ",
+            "address": "ΜΑΚΕΔΟΝΙΑΣ 41",
+            "postal_code": "55134",
+            "city": "ΚΑΛΑΜΑΡΙΑ",
+            "supply_number": "221849307-02 5"
+        },
+        "performance": {
+            "response_time_seconds": 3.32,
+            "input_tokens": 1787,
+            "output_tokens": 105,
+            "total_tokens": 1892
+        },
+        "cost": {
+            "input_cost_usd": 0.0005361,
+            "output_cost_usd": 0.0002625,
+            "total_cost_usd": 0.0007986,
+            "total_cost_eur": 0.000744772
+        }
+    },
+    {
+        "file_hash": "5294ebcc6ba71d6792f907d8d691b8e492fdf3df14b40c56266ce8c4ae50cd7a",
+        "filename": "bill2.png",
+        "submitted_at": "2026-12-16T10:54:49.295970+00:00",
+        "data": {
+            "full_name": "ΚΑΡΑΓΙΑΝΝΗ ΜΑΡΙΑ",
+            "address": "ΣΜΥΡΝΗΣ 14",
+            "postal_code": "13561",
+            "city": "ΑΓ.ΑΝΑΡΓΥΡΟΙ",
+            "supply_number": "1-07214837-09"
+        },
+        "performance": {
+            "response_time_seconds": 1.45,
+            "input_tokens": 1271,
+            "output_tokens": 93,
+            "total_tokens": 1364
+        },
+        "cost": {
+            "input_cost_usd": 0.0003813,
+            "output_cost_usd": 0.0002325,
+            "total_cost_usd": 0.0006138,
+            "total_cost_eur": 0.000572428
+        }
+    },
+    {
+        "file_hash": "67b4637a822793e664ba9924d29fc5b6f6ab6a263dbb866ee6fb8758f79c1272",
+        "filename": "logariasmos_1.pdf",
+        "submitted_at": "2026-12-16T10:55:08.063014+00:00",
+        "data": {
+            "full_name": "ΠΑΠΑΔΑΚΗΣ ΝΙΚΟΛΑΟΣ",
+            "address": "ΛΕΥΚΑΔΟΣ 27",
+            "postal_code": "113 62",
+            "city": "ΑΘΗΝΑ",
+            "supply_number": "1 00527419-03 6"
+        },
+        "performance": {
+            "response_time_seconds": 1.06,
+            "input_tokens": 1255,
+            "output_tokens": 91,
+            "total_tokens": 1346
+        },
+        "cost": {
+            "input_cost_usd": 0.0003765,
+            "output_cost_usd": 0.0002275,
+            "total_cost_usd": 0.000604,
+            "total_cost_eur": 0.0005632886
+        }
+    }
+]
