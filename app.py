@@ -182,82 +182,82 @@ if st.session_state.result is not None:
     # 7. Process submission
     # --------------------------------------------------
 
-if submitted:
+    if submitted:
 
-    final_data = {
-        "full_name": full_name,
-        "address": address,
-        "postal_code": postal_code,
-        "city": city,
-        "supply_number": supply_number
-    }
+        final_data = {
+            "full_name": full_name,
+            "address": address,
+            "postal_code": postal_code,
+            "city": city,
+            "supply_number": supply_number
+        }
 
     # Calculate SHA-256 file identifier
-    file_hash = hashlib.sha256(
-        uploaded_file.getvalue()
-    ).hexdigest()
+        file_hash = hashlib.sha256(
+            uploaded_file.getvalue()
+        ).hexdigest()
 
     # Get performance measurements from Gemini
-    performance = st.session_state.result["performance"]
+        performance = st.session_state.result["performance"]
 
-    input_tokens = performance["input_tokens"]
-    output_tokens = performance["output_tokens"]
+        input_tokens = performance["input_tokens"]
+        output_tokens = performance["output_tokens"]
 
     # Calculate API cost in USD
-    input_cost = (
-        input_tokens * INPUT_PRICE_PER_MILLION / 1_000_000
-    )
+        input_cost = (
+            input_tokens * INPUT_PRICE_PER_MILLION / 1_000_000
+        )
 
-    output_cost = (
-        output_tokens * OUTPUT_PRICE_PER_MILLION / 1_000_000
-    )
+        output_cost = (
+            output_tokens * OUTPUT_PRICE_PER_MILLION / 1_000_000
+        )
 
-    total_cost_usd = input_cost + output_cost
+        total_cost_usd = input_cost + output_cost
 
     # Convert USD to EUR
-    total_cost_eur = total_cost_usd * USD_TO_EUR
+        total_cost_eur = total_cost_usd * USD_TO_EUR
 
     # Create submission record
-    submission = {
-        "file_hash": file_hash,
-        "filename": st.session_state.result["filename"],
-        "submitted_at": datetime.now(timezone.utc).isoformat(),
+        submission = {
+            "file_hash": file_hash,
+            "filename": st.session_state.result["filename"],
+            "submitted_at": datetime.now(timezone.utc).isoformat(),
 
-        "data": final_data,
+            "data": final_data,
 
-        "performance": {
-            "response_time_seconds": performance["response_time_seconds"],
-            "input_tokens": input_tokens,
-            "output_tokens": output_tokens,
-            "total_tokens": performance["total_tokens"]
-        },
+            "performance": {
+                "response_time_seconds": performance["response_time_seconds"],
+                "input_tokens": input_tokens,
+                "output_tokens": output_tokens,
+                "total_tokens": performance["total_tokens"]
+            },
 
-        "cost": {
-            "input_cost_usd": round(input_cost, 10),
-            "output_cost_usd": round(output_cost, 10),
-            "total_cost_usd": round(total_cost_usd, 10),
-            "total_cost_eur": round(total_cost_eur, 10)
+            "cost": {
+                "input_cost_usd": round(input_cost, 10),
+                "output_cost_usd": round(output_cost, 10),
+                "total_cost_usd": round(total_cost_usd, 10),
+                "total_cost_eur": round(total_cost_eur, 10)
+            }
         }
-    }
 
-    try:
+        try:
 
-        save_submission(submission)
+            save_submission(submission)
 
-        st.session_state.submitted_data = submission
+            st.session_state.submitted_data = submission
 
-        st.success("Information saved successfully!")
+            st.success("Information saved successfully!")
 
-        st.subheader("API cost calculation")
+            st.subheader("API cost calculation")
 
-        st.write(f"Input cost: ${input_cost:.10f}")
-        st.write(f"Output cost: ${output_cost:.10f}")
-        st.write(f"Total cost: ${total_cost_usd:.10f}")
-        st.write(f"Total cost in EUR: €{total_cost_eur:.10f}")
+            st.write(f"Input cost: ${input_cost:.10f}")
+            st.write(f"Output cost: ${output_cost:.10f}")
+            st.write(f"Total cost: ${total_cost_usd:.10f}")
+            st.write(f"Total cost in EUR: €{total_cost_eur:.10f}")
 
-    except Exception as e:
+        except Exception as e:
 
-        st.error(f"Could not save submission: {e}")
+            st.error(f"Could not save submission: {e}")
 
 
 
