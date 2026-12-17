@@ -1,3 +1,4 @@
+
 import os
 import time
 import mimetypes
@@ -7,7 +8,7 @@ from google import genai
 from google.genai import types
 
 
-# Initialize Gemini client
+# Initialize the Gemini client using the API key stored in environment variables.
 api_key = os.getenv("GEMINI_API_KEY")
 
 if not api_key:
@@ -16,7 +17,7 @@ if not api_key:
 client = genai.Client(api_key=api_key)
 
 
-# Prompt for electricity bill extraction
+# Instructions for extracting the required information from Greek electricity bills.
 PROMPT = """
 You are an expert document information extraction system.
 
@@ -52,6 +53,7 @@ Expected format:
 
 def analyze_bill(filename, file_bytes):
 
+    # Detect the file type and allow only PDF, JPEG and PNG documents.
     mime_type, _ = mimetypes.guess_type(filename)
 
     supported_types = {
@@ -63,13 +65,16 @@ def analyze_bill(filename, file_bytes):
     if mime_type not in supported_types:
         raise ValueError(f"Unsupported file type: {mime_type}")
 
+    # Start measuring the processing time.
     start = time.perf_counter()
 
+    # Convert the uploaded file into a format accepted by Gemini.
     file_part = types.Part.from_bytes(
         data=file_bytes,
         mime_type=mime_type
     )
 
+    # Send the document and extraction instructions to Gemini.
     response = client.models.generate_content(
         model="gemini-3.5-flash-lite",
         contents=[PROMPT, file_part],
@@ -78,10 +83,11 @@ def analyze_bill(filename, file_bytes):
         )
     )
 
+    # Calculate response time and parse the returned JSON.
     elapsed = time.perf_counter() - start
-
     extracted_data = json.loads(response.text)
 
+    # Ensure all required fields exist, using None for missing values.
     required_fields = [
         "full_name",
         "address",
@@ -94,6 +100,7 @@ def analyze_bill(filename, file_bytes):
         if field not in extracted_data:
             extracted_data[field] = None
 
+    # Collect token usage and organize the extraction results and performance metrics.
     usage = response.usage_metadata
 
     result = {
