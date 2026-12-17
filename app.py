@@ -1,4 +1,4 @@
-
+# %%writefile app.py ## for google colab cloud only
 import streamlit as st
 import json
 import os
